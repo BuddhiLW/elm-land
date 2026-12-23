@@ -1,0 +1,17 @@
+{
+  "unread": ":root{--a:1px}p{margin:var(--a)}",
+  "nothing-to-drop": "p{margin:0}",
+  "chain-nobody-reads": "p{margin:0}",
+  "chain-that-is-read": ":root{--a:1px;--b:var(--a)}p{margin:var(--b)}",
+  "fallbacks": ":root{--a:1px;--b:2px}p{margin:var( --a, 3px) var(--missing,var(--b))}",
+  "inline-style": ":root{--a:1px}",
+  "registrations": "@property --a{syntax:\"*\";inherits:false}p{margin:var(--a)}",
+  "style-query": ":root{--theme:dark}@container style(--theme: dark){p{color:white}}",
+  "transition": "@property --a{syntax:\"<length>\";inherits:false;initial-value:0px}p{transition:--a 1s}",
+  "not-ascii": ":root{--größe:1px}p{margin:var(--größe)}",
+  "escaped": ":root{--größe:1px;--w-1\\.5:2px}p{margin:var(--gr\\f6 \\df e) var(--w-1\\.5)}",
+  "case-matters": ":root{--a:2px}p{margin:var(--a)}",
+  "empty-layer-keeps-its-place": "@layer theme{}@layer base{p{color:red}}@layer theme{p{color:blue}}",
+  "empty-media": "p{margin:0}",
+  "keyframes": "@keyframes x{from{}to{}}p{animation:x 1s}"
+}

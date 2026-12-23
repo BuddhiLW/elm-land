@@ -155,6 +155,45 @@ function canLaunchBrowser {
   cd ../../..
 }
 
+@test "'elm-land build' inlines the critical CSS without the custom properties nothing reads" {
+  copyHelloWorld advanced-critical-css
+  cd tests/tmp/advanced-critical-css
+  if ! canLaunchBrowser; then
+    cd ../../..
+    [ "$ELM_LAND_TEST_PRERENDER" != "required" ]
+    skip "puppeteer is not installed, or no browser can start"
+  fi
+  if ! node -e 'require.resolve("beasties")' 2>/dev/null; then
+    cd ../../..
+    skip "beasties is not installed"
+  fi
+  mkdir -p static
+  echo ':root{--read:1px;--unread:2px} body{margin:var(--read)} .not-on-the-page{color:red}' > static/theme.css
+  node -e '
+    let fs = require("fs")
+    let config = JSON.parse(fs.readFileSync("elm-land.json", "utf-8"))
+    config.app.html.link = [{ rel: "stylesheet", href: "/theme.css" }]
+    fs.writeFileSync("elm-land.json", JSON.stringify(config, null, 2))
+  '
+  setBuildConfig '{ "advanced": { "prerender": { "routes": ["/"], "criticalCss": true, "noSandbox": true } } }'
+
+  run elm-land build
+  expectToPass
+  expectOutputContains "critical CSS inlined"
+
+  expectFileContains dist/index.html '<style>:root{--read:1px}'
+  expectFileContains dist/index.html 'margin:var(--read)'
+  run grep -q -e '--unread' -e 'not-on-the-page' dist/index.html
+  expectToFail
+
+  # The stylesheet itself, which the page loads later, and the shell stay whole
+  run cmp static/theme.css dist/theme.css
+  expectToPass
+  expectFileContains dist/shell.html '<link rel="stylesheet" href="/theme.css">'
+
+  cd ../../..
+}
+
 @test "cleanup" {
   cleanupTmpFolder
 }

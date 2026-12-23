@@ -3,7 +3,7 @@
 //   modulepreload  adds <link rel="modulepreload"> for the code-split JS chunks
 //   prerender      captures the <body> Elm renders for some routes in headless
 //                  Chrome into dist/<route>/index.html, optionally with the CSS
-//                  that markup uses inlined (Beasties)
+//                  that markup uses inlined (Beasties) and trimmed
 //
 // Configured under "app.build.advanced" in elm-land.json; nothing runs without it.
 // puppeteer and beasties are optional peer dependencies, loaded only when needed.
@@ -19,6 +19,7 @@ import { routeToOutputPath } from './config.js'
 import { preloadChunks, addModulepreloadHints, injectBody } from './html.js'
 import { serveDist } from './server.js'
 import { captureRoutes } from './capture.js'
+import { trimInlinedCss } from './critical-css.js'
 import { AdvancedBuildError } from './errors.js'
 
 export { validateAdvancedConfig, describeConfigProblems } from './config.js'
@@ -89,6 +90,12 @@ export const loadPeers = async (plan, projectDir) => {
   return peers
 }
 
+// Vite brings postcss, so elm-land needs no dependency of its own for it
+const loadCssParser = () => {
+  let vite = createRequire(import.meta.url).resolve('vite/package.json')
+  return createRequire(vite)('postcss').parse
+}
+
 const kb = (text) => (Buffer.byteLength(text) / 1024).toFixed(1) + ' KB'
 
 // Hrefs are "/" + the bundle's dist-relative file name; elm-land builds with
@@ -132,13 +139,14 @@ const prerender = async ({ shell, prerender, peers, distDir, projectDir }) => {
       logLevel: 'warn'
     })
     : null
+  let parseCss = beasties && loadCssParser()
 
   for (let route of prerender.routes) {
     let output = routeToOutputPath(route)
     let html = injectBody(shell, bodies[route])
     if (beasties) {
       try {
-        html = await beasties.process(html)
+        html = trimInlinedCss(await beasties.process(html), html, parseCss)
       } catch (error) {
         throw new AdvancedBuildError(`inlining the critical CSS failed: ${error && error.message}`, { kind: 'prerender', route })
       }
