@@ -158,14 +158,10 @@ function canLaunchBrowser {
 @test "'elm-land build' inlines the critical CSS without the custom properties nothing reads" {
   copyHelloWorld advanced-critical-css
   cd tests/tmp/advanced-critical-css
-  if ! canLaunchBrowser; then
+  if ! canLaunchBrowser || ! node -e 'require.resolve("beasties")' 2>/dev/null; then
     cd ../../..
     [ "$ELM_LAND_TEST_PRERENDER" != "required" ]
-    skip "puppeteer is not installed, or no browser can start"
-  fi
-  if ! node -e 'require.resolve("beasties")' 2>/dev/null; then
-    cd ../../..
-    skip "beasties is not installed"
+    skip "puppeteer or beasties is not installed, or no browser can start"
   fi
   mkdir -p static
   echo ':root{--read:1px;--unread:2px} body{margin:var(--read)} .not-on-the-page{color:red}' > static/theme.css
