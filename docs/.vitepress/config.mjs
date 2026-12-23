@@ -13,6 +13,7 @@ const sidebar = [
       { text: 'User authentication', link: '/guide/user-auth' },
       { text: 'Working with JavaScript', link: '/guide/working-with-js' },
       { text: 'Deploying to production', link: '/guide/deploying' },
+      { text: 'Faster first paint', link: '/guide/faster-first-paint' },
     ]
   },
   {

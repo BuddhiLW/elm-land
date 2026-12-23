@@ -593,7 +593,7 @@ Optional settings for `elm-land build`. Leave the field out and the build stays 
 ```
 :::
 
-Extra steps that run on the `dist` folder after the normal build. They help the first paint of a page on slow networks. Each step is off unless it is listed.
+Extra steps that run on the `dist` folder after the normal build. They help the first paint of a page on slow networks. Each step is off unless it is listed. The [Faster first paint](/guide/faster-first-paint) guide shows how to use them together.
 
 ::: tip EXAMPLE
 
@@ -627,7 +627,7 @@ Adds a `<link rel="modulepreload">` to `dist/index.html` for every JS chunk your
 
 #### app.build.advanced.prerender
 
-Opens each route in headless Chrome, waits for the network to go quiet, and saves the `<body>` your app rendered into `dist`. Visitors see that HTML before any JavaScript runs. `Browser.application` adopts the existing `<body>` when it starts, so the prerendered nodes are kept and nothing repaints.
+Opens each route in headless Chrome, waits for the network to go quiet, and saves the `<body>` your app rendered into `dist`. Visitors see that HTML before any JavaScript runs. When your app starts, Elm draws its first view over that HTML. It redraws every part of the page that sits under an `Html.map`, and Elm Land maps every page and layout view, so most of the prerendered nodes are replaced. The page looks the same as long as the first view is the same.
 
 This step needs [puppeteer](https://pptr.dev). Install it in your project:
 
@@ -641,7 +641,7 @@ npm install --save-dev puppeteer
 - `remove`: CSS selectors for nodes to leave out of the saved HTML, for example content you add later, one frame at a time.
 - `hostname`: the hostname the page is opened at. A name other than `localhost` still reaches the local build server, so an app that does something special on `localhost` takes its production path. Use a name: an IP address other than `127.0.0.1` is refused, because Chrome would send it to the real network.
 - `files`: extra URLs the local server answers from files in your project, for example `{ "/config/app-config.json": "config/production.json" }`. Paths are relative to `elm-land.json` and must stay inside the project.
-- `criticalCss`: inlines the CSS rules the saved HTML uses with [Beasties](https://github.com/danielroe/beasties). The full stylesheets still load, without blocking the first paint. Needs `npm install --save-dev beasties`. The stylesheet links get an `onload="this.rel='stylesheet'"` attribute, so a Content Security Policy must allow inline event handlers (`script-src-attr 'unsafe-inline'`, or `'unsafe-hashes'` with the handler's hash).
+- `criticalCss`: inlines the CSS rules the saved HTML uses with [Beasties](https://github.com/danielroe/beasties). Custom properties that nothing on the page names, and their `@property` rules, are left out of the inlined CSS. The full stylesheets still load, without blocking the first paint, and they are not changed. JavaScript that reads a left-out property with `getPropertyValue` gets its value once the full stylesheet has loaded; naming the property in an inline `<script>` keeps it. Needs `npm install --save-dev beasties`. The stylesheet links get an `onload="this.rel='stylesheet'"` attribute, so a Content Security Policy must allow inline event handlers (`script-src-attr 'unsafe-inline'`, or `'unsafe-hashes'` with the handler's hash).
 - `noSandbox`: starts Chrome with `--no-sandbox`. Chrome's sandbox often cannot start in Docker containers, as root, on Ubuntu 23.10 and later (AppArmor blocks it, GitHub's `ubuntu-latest` runners included), and Chrome then fails to launch with "No usable sandbox". Turn this on only there; the page loaded is your own build.
 
 During the capture, image, media and font requests are skipped, and so are requests to other origins. If the page throws an error, the build fails and names the route.

@@ -87,7 +87,7 @@ To make sure that 404 requests work as expected, we recommend using this configu
 
 ## Prerendered pages
 
-If you use [`app.build.advanced.prerender`](/reference/elm-land-json#app-build-advanced-prerender), `dist` holds a prerendered `index.html` for each route you listed and an empty SPA shell, `dist/shell.html` by default. Configure your server like this:
+If you [prerender pages](/guide/faster-first-paint) with [`app.build.advanced.prerender`](/reference/elm-land-json#app-build-advanced-prerender), `dist` holds a prerendered `index.html` for each route you listed and an empty SPA shell, `dist/shell.html` by default. Configure your server like this:
 
 - A prerendered route gets its own file. `/` gets `dist/index.html`, and `/about` gets `dist/about/index.html`.
 - Every other route gets `dist/shell.html`, **not** `dist/index.html`. Otherwise the prerendered home page would flash before the right page is drawn.
